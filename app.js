@@ -75,6 +75,9 @@
     // son contenu au centre).
     document.getElementById('btnPrev').style.display = currentStep === 0 ? 'none' : '';
     document.getElementById('btnNext').style.display = currentStep === maxStep ? 'none' : '';
+    // Le retour au début n'a d'intérêt qu'à partir de la 2e étape :
+    // à l'étape 1, « Page précédente » ramène déjà à la couverture.
+    document.getElementById('btnHome').style.display = currentStep !== maxStep ? 'none' : '';
   }
 
   // ============================================================
@@ -169,6 +172,10 @@
 
   document.getElementById('btnPrev').addEventListener('click', prevPage);
   document.getElementById('btnNext').addEventListener('click', nextPage);
+  // Retour direct à la couverture : tous les feuillets se referment d'un coup.
+  document.getElementById('btnHome').addEventListener('click', function () {
+    goToStep(0);
+  });
 
   // ============================================================
   //  ADRESSE E-MAIL RECONSTITUÉE (anti-scraping)
