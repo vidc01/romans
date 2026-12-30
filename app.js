@@ -4,7 +4,7 @@
   // Données des synopsis : la source de vérité, plus de HTML/JS mélangé.
   // textContent insère le texte de façon sûre (pas d'injection HTML).
   var SYNOPSIS = {
-    'paquets':  { title: 'Paquets', text: "La vie réserve parfois des surprises désagréables qui s’avèrent au final plutôt avantageuses. Elle peut aussi faire surgir des opportunités à haut risque, des décisions prises dans une situation aveuglante de facilité, sous l’hypnose de la tentation la plus irrésistible ; des décisions qui vous métamorphosent en ce à quoi vos n’auriez jamais souhaité ressembler auparavant. Bruno, Vincent et Rémy vont s’engager sans filet dans des réseaux marécageux ; ils vont vendre de la drogue, par grandes quantités, ils vont s’acheminer avec une chance insolente vers leurs nouveaux rêves de gens riches, au risque d’y perdre leur amitié, leur liberté, leur vie. Mais les apparences sont trompeuses, surtout quand on approche du but en confiance, sans se poser trop de questions. Une réponse claire et amère va surgir d’une direction qu’ils ne pouvaient pas soupçonner." },
+    'paquets':  { title: 'Paquets', text: "La vie réserve parfois des surprises désagréables qui s’avèrent au final plutôt avantageuses. Elle peut aussi faire surgir des opportunités à haut risque, des décisions prises dans une situation aveuglante de facilité, sous l’hypnose de la tentation la plus irrésistible ; des décisions qui vous métamorphosent en ce à quoi vous n’auriez jamais souhaité ressembler auparavant. Bruno, Vincent et Rémy vont s’engager sans filet dans des réseaux marécageux ; ils vont vendre de la drogue, par grandes quantités, ils vont s’acheminer avec une chance insolente vers leurs nouveaux rêves de gens riches, au risque d’y perdre leur amitié, leur liberté, leur vie. Mais les apparences sont trompeuses, surtout quand on approche du but en confiance, sans se poser trop de questions. Une réponse claire et amère va surgir d’une direction qu’ils ne pouvaient pas soupçonner." },
     'stade-2':  { title: 'Stade 2', text: "Il n’y a pas si longtemps, on se demandait encore si internet constituerait l’avenir du partage de la connaissance, si les progrès de la médecine continueraient à nous permettre de vivre plus vieux, si le tourisme sur la planète Mars deviendrait une réalité, si la recherche scientifique nous dévoilerait un jour tous les secrets de la matière qui constitue notre univers. Quand on constate que notre savoir se nourrit chaque jour de nouvelles découvertes faites dans les océans, dans les glaces de l’Antarctique, dans les sites de fouilles archéologiques, il nous semble toutefois important de regarder l’intérieur de notre maison autant que les horizons qui l’entourent. Jérôme Calais va se poser beaucoup de questions dans un contexte personnel qui, bien malgré lui, apportera des réponses qui sortiront de ce qui constitue le sommet indiscutable de la connaissance. Ce qu’il va entreprendre contre vents et marées conduira vers une révolution dans la manière dont nous percevons le monde, et la prouesse dont il sera l’architecte amènera la preuve du besoin essentiel d’élargir le champ de notre conscience sans jamais renoncer." },
     'station':  { title: 'Station de Recharge', text: "Pendant des siècles, la force et la cruauté ont été des méthodes efficaces pour obtenir l’assujettissement des peuples. En invoquant l’aide de Dieu ou en maudissant sa domination, l’ère industrielle a débouché sur le chemin d’un confort jamais égalé, puis sur celui des smartphones, des intelligences artificielles et du transhumanisme. En 2038, dans une France anesthésiée où se creuse le fossé entre les villes et les campagnes, Dominique est heureux de constater que la grande fraternité mondiale est enfin parvenue à se propager partout, que le genre social déborde le sexe biologique, que la voiture électrique « sauve la planète », que la bienveillance d’un pouvoir public fédéral permet à ses dirigeants d’exercer leurs compétences et à ses humbles administrés de rester prudemment à leur place. Les détenteurs du pouvoir effacent le passé, effacent Dieu, deviennent Dieu, ils déclarent que l’immortalité humaine sera la prochaine étape. Dominique vit pleinement dans ce présent dont les guerres ont changé de visage. Mais serait-il possible que l’eugénisme, la cruauté et la barbarie soient toujours tapis dans l’ombre de ces nouvelles conquêtes ?" },
     'ecole':    { title: "Quand j'étais à l'école", text: "Il attend. Le client est un gros poisson mais il tarde, sans explication… Pour ce rendez-vous, Olivier n’a pas le droit à l’erreur. C’est un business dans lequel il n’est que débutant. Le temps fait enfler le stress. Rester concentré. Pour tromper cette attente, il laisse remonter les souvenirs. L’école. L’internat des années 70, les règles, la rigueur d’un monde clos où chaque geste était observé, corrigé, sanctionné. Un monde dans lequel il fallait souvent se battre pour exister, ne pas se faire écraser. Et ce soir tout doit basculer, tout va basculer. Pour un sac plein de dollars. Du moins c’est ce qu’il espère. Il a confiance, ça va aller." }
@@ -21,6 +21,10 @@
   var currentStep = 0;
   var ZOOM_SCALE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom-scale')) || 1.14;
 
+  // Sous 768px les pages défilent verticalement : toutes sont actives.
+  var mobileQuery = window.matchMedia('(max-width: 768px)');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   function setActiveFaces() {
     book.querySelectorAll('.page-face.is-active').forEach(function (face) {
       face.classList.remove('is-active');
@@ -29,6 +33,10 @@
     var leftLeaf = leaves[currentStep - 1];
     if (rightLeaf) rightLeaf.querySelector('.is-recto').classList.add('is-active');
     if (leftLeaf) leftLeaf.querySelector('.is-back').classList.add('is-active');
+    // Les pages cachées sortent du parcours clavier et lecteur d'écran.
+    book.querySelectorAll('.page-face').forEach(function (face) {
+      face.inert = !mobileQuery.matches && !face.classList.contains('is-active');
+    });
   }
 
   function goToStep(step) {
@@ -65,8 +73,29 @@
     updateNavButtons();
   }
 
-  function nextPage() { goToStep(currentStep + 1); }
-  function prevPage() { goToStep(currentStep - 1); }
+  // Un bouton masqué perd le focus : on le rend à un bouton encore visible.
+  function turnTo(step) {
+    goToStep(step);
+    if (mobileQuery.matches) return;
+    var active = document.activeElement;
+    if (!active || active === document.body || active.offsetParent === null || active.closest('[inert]')) {
+      document.getElementById(currentStep === maxStep ? 'btnPrev' : 'btnNext').focus({ preventScroll: true });
+    }
+  }
+
+  function nextPage() { turnTo(currentStep + 1); }
+  function prevPage() { turnTo(currentStep - 1); }
+
+  // Va à une double page : feuilletage sur ordinateur, défilement sur mobile.
+  function openAt(step) {
+    if (mobileQuery.matches) {
+      leaves[step - 1].querySelector('.is-back').scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      return;
+    }
+    turnTo(step);
+  }
+
+  mobileQuery.addEventListener('change', setActiveFaces);
 
   function updateNavButtons() {
     // display:none plutôt que visibility:hidden : le bouton caché est
@@ -83,7 +112,7 @@
   // ============================================================
   //  MODALES (synopsis / mentions légales / contact)
   //  Les trois modales partagent exactement le même comportement
-  //  (ouverture, fermeture, clic sur le fond, piège à focus). Plutôt
+  //  (ouverture, fermeture, clic sur le fond, arrière-plan inerte). Plutôt
   //  que de dupliquer cette logique trois fois, une seule factory
   //  produit un objet { overlay, open, close } pour chacune.
   // ============================================================
@@ -91,17 +120,21 @@
     var overlay = document.getElementById(overlayId);
     var closeBtn = document.getElementById(closeId);
     var lastFocused = null;
+    var background = document.querySelectorAll('.book-container, .site-footer');
 
     function open() {
       overlay.classList.add('is-active');
       overlay.setAttribute('aria-hidden', 'false');
       lastFocused = document.activeElement;
+      // Le reste de la page devient inerte : le focus reste dans la fenêtre.
+      background.forEach(function (el) { el.inert = true; });
       closeBtn.focus();
     }
 
     function close() {
       overlay.classList.remove('is-active');
       overlay.setAttribute('aria-hidden', 'true');
+      background.forEach(function (el) { el.inert = false; });
       if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     }
 
@@ -111,16 +144,6 @@
     });
 
     closeBtn.addEventListener('click', close);
-
-    // Piège à focus basique (Maj+Tab depuis le bouton de fermeture
-    // renvoie dessus, la modale ne contenant qu'un seul élément focusable).
-    overlay.addEventListener('keydown', function (e) {
-      if (e.key !== 'Tab') return;
-      if (e.shiftKey && document.activeElement === closeBtn) {
-        e.preventDefault();
-        closeBtn.focus();
-      }
-    });
 
     return { overlay: overlay, open: open, close: close };
   }
@@ -151,7 +174,10 @@
     var trigger = e.target.closest('.synopsis-trigger');
     if (trigger) { openSynopsis(trigger.getAttribute('data-synopsis')); return; }
 
-    if (e.target.closest('[data-action="open-book"]')) { goToStep(1); return; }
+    var tocLink = e.target.closest('[data-step]');
+    if (tocLink) { openAt(Number(tocLink.getAttribute('data-step'))); return; }
+
+    if (e.target.closest('[data-action="open-book"]')) { openAt(1); return; }
     if (e.target.closest('[data-action="open-legal"]')) { e.preventDefault(); legalModal.open(); return; }
     if (e.target.closest('[data-action="open-contact"]')) { e.preventDefault(); contactModal.open(); return; }
   });
@@ -162,11 +188,18 @@
       if (isModalOpen(legalModal)) { legalModal.close(); return; }
       if (isModalOpen(contactModal)) { contactModal.close(); return; }
     }
+    // Flèches gauche / droite : tourner les pages (ordinateur).
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !mobileQuery.matches &&
+        !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+        ![synopsisModal, legalModal, contactModal].some(isModalOpen)) {
+      if (e.key === 'ArrowRight') nextPage(); else prevPage();
+      return;
+    }
     // Couverture : Entrée / Espace déclenchent l'ouverture (accessibilité clavier)
     var target = e.target.closest && e.target.closest('[data-action="open-book"]');
     if (target && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
-      goToStep(1);
+      openAt(1);
     }
   });
 
@@ -174,7 +207,7 @@
   document.getElementById('btnNext').addEventListener('click', nextPage);
   // Retour direct à la couverture : tous les feuillets se referment d'un coup.
   document.getElementById('btnHome').addEventListener('click', function () {
-    goToStep(0);
+    turnTo(0);
   });
 
   // ============================================================
@@ -204,7 +237,7 @@
   // ============================================================
   var scrollHint = document.getElementById('scrollHint');
   var bookIntro = document.getElementById('bookIntro');
-  var isMobile = window.matchMedia('(max-width: 768px)').matches;
+  var isMobile = mobileQuery.matches;
 
   if (scrollHint && bookIntro && isMobile) {
 
@@ -221,7 +254,7 @@
     container.addEventListener('scroll', function () { userHasScrolled = true; }, { once: true, passive: true });
 
     setTimeout(function () {
-      if (userHasScrolled) return;
+      if (userHasScrolled || reducedMotion.matches) return;
       var NUDGE_DISTANCE = 100;
       var previousSnap = container.style.scrollSnapType;
       container.style.scrollSnapType = 'none'; // le snap couperait sinon l'animation en plein vol
