@@ -207,6 +207,7 @@
   .leaf:nth-child(4) { --depth: 3; }
   .leaf:nth-child(5) { --depth: 2; }
   .leaf:nth-child(6) { --depth: 1; }
+  .leaf:nth-child(7) { --depth: 0; }
 
   .book.is-opened .leaf { opacity: 1; }
 
@@ -273,6 +274,10 @@
   .text-page { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%; }
   .novel-header { font-size: 16px; font-weight: 400; color: var(--ink-on-paper); letter-spacing: 0.1em; }
   .novel-text { font-size: 16px; line-height: 1.6; color: var(--ink-on-paper-muted); margin: 0; text-indent: 1.6em; }
+  /* PAGE « À SUIVRE » (annonce du prochain roman, sans bouton) */
+  .teaser-page { align-items: center; text-align: center; }
+  .teaser-text { font-family: var(--serif-display); font-style: italic; font-weight: 420; font-size: clamp(26px, 3.2vw, 34px); color: var(--brick); margin: 0; }
+
   .novel-footer { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 
   .buy-link {
@@ -563,7 +568,7 @@
       </div>
     </div>
 
-    <!-- FEUILLET 6 : texte du roman 4 / 4e de couverture -->
+    <!-- FEUILLET 6 : texte du roman 4 / image du prochain roman -->
     <div class="leaf">
       <div class="page-face is-recto bg-paper brand-right">
         <div class="page-inner text-page">
@@ -575,6 +580,22 @@
             <button type="button" class="synopsis-trigger" data-synopsis="ecole">Pitch</button>
             <a href="https://www.amazon.fr/dp/B0GVS5Z5RY" class="buy-link" rel="noopener">Acheter l'ouvrage ➔</a>
           </div>
+        </div>
+      </div>
+
+      <div class="page-face is-back bg-paper brand-left">
+        <div class="page-inner image-page">
+          <img src="./images/a-suivre.webp" alt="Un livre sombre sans titre, marqué d'un point d'interrogation doré" width="993" height="1584" loading="lazy" decoding="async">
+          <span class="image-tag">Roman — 05</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEUILLET 7 : « À suivre... » (hors sommaire) / 4e de couverture -->
+    <div class="leaf">
+      <div class="page-face is-recto bg-paper brand-right">
+        <div class="page-inner teaser-page">
+          <p class="teaser-text">À suivre...</p>
         </div>
       </div>
 
